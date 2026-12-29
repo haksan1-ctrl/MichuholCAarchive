@@ -93,7 +93,19 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #rdb .q{color:var(--ink)}#rdb .a{color:#4a5458;padding-left:14px;border-left:3px solid #e3d6bd}#rdb .fn{font-size:14px;color:var(--soft)}
 #rd footer{display:flex;justify-content:space-between;gap:10px;padding:12px 16px;border-top:1px solid #eadfcd}
 #rd footer button{border:0;background:#f3e6cc;color:#3b2a0b;border-radius:12px;min-height:44px;padding:0 16px}#rd footer button:disabled{opacity:.4}
-.pp{margin:8px 0}.pp small{color:var(--soft)}
+.pp{margin:8px 0}
+#bub{position:fixed;z-index:5;display:none;transform:translate(-50%,calc(-100% - 14px));background:#fffaf2;border:0;border-radius:14px;padding:8px 14px 9px;max-width:240px;text-align:left;box-shadow:0 8px 24px rgba(0,0,0,.25);color:var(--ink)}
+#bub::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:#fffaf2}
+#bub b{display:block;font-size:14px;color:var(--sea)}#bub span{display:block;font-size:15px;line-height:1.4}#bub small{display:block;margin-top:3px;font-size:13px;color:#9a5b00}
+#meet{position:fixed;inset:0;background:rgba(4,20,25,.78);z-index:11;display:none;align-items:center;justify-content:center;padding:16px}#meet.open{display:flex}
+#meet .rbox{background:var(--paper);border-radius:18px;width:min(640px,100%);max-height:92%;display:flex;flex-direction:column;overflow:hidden}
+#meet header{background:var(--sea);color:#fff;padding:18px 22px 14px;position:relative}#mk{margin:0 0 6px;font-size:14px;color:#cfe3e6}#meet h2{font-size:28px;padding-right:44px}
+#mc{position:absolute;right:10px;top:10px;width:44px;height:44px;border:0;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;font-size:22px}
+#mq{overflow-y:auto;padding:18px 24px 4px;font-size:18px;line-height:1.8}#mq p{margin:0 0 12px}#mq .mi+.mi{border-top:1px solid #eadfcd;margin-top:6px;padding-top:12px}#mq h3{font-size:20px;color:var(--sea);margin:4px 0 10px}#mq .mb{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 12px}#mq .mb button{border:0;background:#f3e6cc;color:#3b2a0b;border-radius:12px;min-height:40px;padding:0 14px;font-size:15px}
+#ml{margin:0;padding:4px 24px 16px;font-size:14px;color:var(--soft)}
+#meet footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;padding:12px 16px;border-top:1px solid #eadfcd}
+#meet footer button{border:0;background:#f3e6cc;color:#3b2a0b;border-radius:12px;min-height:44px;padding:0 16px}
+#list .grid button.np{background:#e8eef7}.pp small{color:var(--soft)}
 #lb{position:fixed;inset:0;background:rgba(4,20,25,.78);z-index:10;display:none;align-items:center;justify-content:center;padding:16px}
 #lb.open{display:flex}
 #lb .lbox{background:var(--paper);border-radius:18px;width:min(900px,100%);max-height:94%;display:flex;flex-direction:column;overflow:hidden}
@@ -124,6 +136,12 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #list .grid button.site{background:#dff3f0}
 #lclose{float:right;border:0;background:var(--sea);color:#fff;border-radius:12px;min-height:44px;padding:0 16px}
 </style>
+<button id="bub" aria-label="구술자 만나기"><b id="bubn"></b><span id="bubt"></span><small>눌러서 이야기 듣기</small></button>
+<div id="meet" role="dialog" aria-label="구술자 만나기"><div class="rbox">
+  <header><p id="mk"></p><h2 id="mt"></h2><button id="mc" aria-label="닫기">×</button></header>
+  <div id="mq"></div><p id="ml"></p>
+  
+</div></div>
 <div id="rd" role="dialog" aria-label="구술 전문"><div class="rbox">
   <header><p id="rdk"></p><h2 id="rdt"></h2><p id="rdm"></p><button id="rdc" aria-label="닫기">×</button></header>
   <div id="rdb"></div>
@@ -135,6 +153,9 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   <h2>장소 목록</h2>
   <p class="note">누르면 그곳으로 이동해요.</p>
   <div class="grid" id="lgrid"></div>
+  <h2 style="margin-top:22px">길에서 만나는 구술자</h2>
+  <p class="note">마을 곳곳에 서 있는 구술자에게 다가가거나 누르면 그 자리에서 들려준 이야기가 열려요.</p>
+  <div class="grid" id="lnpc"></div>
   <h2 style="margin-top:22px">이야기를 들려준 사람들</h2>
   <div id="lppl"></div>
   <h2 style="margin-top:22px">유의사항</h2>
@@ -163,7 +184,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 <div id="intro"><div class="wrap"><div class="box">
   <h1>용현5동<br>이야기 산책</h1>
   <p>바다와 염전이던 땅이 택지가 되고, 골목에 시장이 생기고, 단층집이 빌라로 바뀌었습니다. 미추홀학산문화원은 2026년 주민 구술채록 '용현5동 일대 마을의 변화'를 진행하며 주민 열한 분의 이야기를 기록했습니다. 그 이야기를 따라 마을을 걸어 보세요. 불빛이 선 장소에 다가가면 그곳의 지금 모습과, 그 자리를 기억하는 사람들의 이야기가 열립니다.</p>
-  <div class="key"><span><i class="dot" style="background:#f2b134"></i>이야기가 있는 장소</span></div>
+  <div class="key"><span><i class="dot" style="background:#f2b134"></i>이야기가 있는 장소</span><span><i class="dot" style="background:#fff"></i>길에서 만나는 구술자</span></div>
   <div class="row"><button id="go" disabled>불러오는 중…</button></div>
   <p id="load">방향키·WASD로 걷고, 땅이나 불빛을 누르면 그곳까지 걸어갑니다.</p>
 </div>
@@ -256,8 +277,6 @@ const L=[
  S('백승육','12. 개발 계획과 부동산의 흐름','00:59–01:04','도로 계획이 취소되고 인공폭포가 생기면서 동선이 끊기고 동네가 고립됐다.'),
  S('백승육','17. 지역에 대한 소소한 기억들','01:25–01:34','맹꽁이가 사는 생태습지는 지켰으면 좋겠고, 유지비가 많이 드는 인공폭포는 아쉽다.')]},
 {id:'center',k:'s',n:'용현5동 행정복지센터',ll:[37.45251,126.64027],now:'동 주민센터. 마을 일과 주민자치 이야기를 모아 두었다.',st:[
- S('엄정산','6. 도시재생과 재개발','00:39–00:50',"'비룡공감2080' 도시재생과 주민총회·숲길 축제. 거점 공간 '비룡뜰'은 지었지만 조례와 운영 예산이 없어 사후 관리가 걱정이다. 원주민이 떠나야 하는 전면 재개발에는 반대한다."),
- S('엄정산','7. 아카이브의 의미와 용현동의 미래','00:50–01:08','재개발로 옛 소금 창고 같은 건물이 사라졌다. 기록하지 않으면 남지 않는다. 48년을 산 용현동은 제2의 고향이다.'),
  S('황정순','6. 주민자치 활동과 낙섬축제','00:40–00:46','바르게살기운동에서 주민자치회 활동으로 넓혀 왔다.'),
  S('장동순','10. 통장으로서 바라본 마을','01:01–01:11','분동 전 용현2동부터 5동까지 통장을 했고, 통장자율회장·새마을협회장을 맡았다.'),
  S('이주연','10. 용현5동의 지리적 의미','01:11–01:17','빌라가 빽빽해 새 아파트가 들어오기 어려운 구조, 그래도 사람이 모여드는 자리.'),
@@ -280,6 +299,9 @@ const L=[
  S('장동순','6. 교통의 허브 용현동','00:32–00:46','수인역에 농산물 시장이 섰다.')]},
 {id:'yujeong',k:'s',n:'옛 유정어린이집 건물',ll:[37.45156,126.63571],now:'토금남로 32. 예전 유정어린이집이던 건물로, 지금은 2층에 보리밥집(꽃게담은보리밥)이 들어 있다. (2026.11.17 촬영)',st:[]},
 {id:'togeum35',k:'s',n:'주택 1층 상가 (토금남로 35)',ll:[37.45159,126.63639],now:'토금남로 35. 주황 기와지붕 2층 주택의 1층을 고쳐 또봉이통닭과 명인칼국수만두가 들어섰다. 토지금고 주택이 시장·상가로 바뀌어 온 모습이다. (2026.10.26 촬영)',st:[]},
+{id:'center2',k:'s',n:'용현2동 행정복지센터',ll:[37.45600,126.64420],now:'용현2동 주민센터. 1981년부터 용현2동에 살며 주민자치와 도시재생 일을 해 온 엄정산 님의 이야기를 모았다.',st:[
+ S('엄정산','6. 도시재생과 재개발','00:39–00:50',"'비룡공감2080' 도시재생과 주민총회·숲길 축제. 거점 공간 '비룡뜰'은 지었지만 조례와 운영 예산이 없어 사후 관리가 걱정이다. 원주민이 떠나야 하는 전면 재개발에는 반대한다."),
+ S('엄정산','7. 아카이브의 의미와 용현동의 미래','00:50–01:08','재개발로 옛 소금 창고 같은 건물이 사라졌다. 기록하지 않으면 남지 않는다. 48년을 산 용현동은 제2의 고향이다.')]},
 {id:'terminal',k:'s',n:'옛 시외버스터미널',ll:[37.45772,126.64260],now:'인천종합버스터미널(관교동)이 생기기 전, 경인고속도로 종점 가까운 용현동 614-16번지에 인천 시외·고속버스터미널이 있었다. (핀은 가까운 번지 기준)',st:[
  S('엄정산','4. 물난리의 기억과 1985년 분동','00:18–00:32','세인천예식장과 여관이 모여 섬 주민과 손님으로 붐비던 터미널의 전성기. 구월동·관교동으로 옮긴 뒤 상권이 기울었다. 터미널에서 수원까지 직행버스도 탔다.'),
  S('안덕진','3. 교통과 생활의 변화','01:34–02:09','시외버스터미널과 그 주변 시설을 친구들과 드나들었다.'),
@@ -296,7 +318,7 @@ const L=[
  S('엄정산','2. 근황과 생애, 그리고 인천 정착','00:01–00:06','1970년대 말 용현동엔 남부역 화물 집하장과 수인선 화물열차, 복개 전 하천과 판잣집, 대성목재, 염전이 있었다.')]}
 ];
 
-const PH={"nakseom": [["1Fe8TKzl3xJWzJo6iGFeE19IvBxLISjXT", "2026.10.19", "넓은 사거리 교차로와 육교, 뒤편 고층 아파트 단지. 옛 해안선(낙섬)이 있던 자리의 현재 도로 풍경"], ["1CBHgWaNkW_6xseD3U28SAKYy9_aj3wr3", "2026.10.19", "옛 옥류관(식자재마트): '가격파괴 식자재 할인' 현수막이 붙은 낡은 건물과 앞 공터"], ["1RGNe8RiJOybVdP8RkLepAuxbn7IO-hz5", "2026.10.19", "옛 옥류관(식자재마트): 길 건너에서 본 건물 전경, 1층은 흰 가림막으로 막혀 있음"], ["1t30k5w4Ll-fONws1f2YcWFPwZEqW6_B0", "2026.10.19", "원도사 터: 원도사 표지석과 돌난간을 두른 기념 공간(공원 안)"]], "pump": [["154aFS1PtNpFvlPZH6lQQhb0U7Yt508xb", "2026.10.19", "미추홀구청 안내문: 유수지를 정비해 체육공원과 겸용, 이용시간 06:00~22:00, 펌프장 주변 출입금지 등"], ["1SCdLgpuehCstQRYSjj2WKhj_mIgScYr0", "2026.10.19", "붉은 벽돌 2층 배수펌프장 건물과 콘크리트 유수지"], ["1bbDyIswpl4UgGMd3EHqyhcQutJU-5zsO", "2026.10.19", "녹색 덮개를 씌운 배수 시설과 배관, 석축"], ["194KWtfMeLHEuS2FEJRQ76rITAN6F-mXq", "2026.10.19", "벽돌 펌프장 건물과 배수 시설, 뒤로 고층 아파트"], ["1kj1SUyNekg6LwH9hGItJE1fi1DrQTLik", "2026.10.19", "유수지 물길과 굵은 붉은 배수관, 나무 데크 난간"]], "baegun": [["12aYa-BZvl7QRKEhmh6eCqRDozGtWRLqo", "2026.10.19", "벽돌 기둥과 남색 철대문이 있는 단층 백운주택, 주변은 다세대 빌라"], ["1DGRmM5XBBOwgFpaaZ792or42pmADCHVA", "2026.10.19", "벽돌 담장을 두른 단층 백운주택(평지붕) 외관"], ["1fSJenshm45_eHwivmDTCgwjNzfxzl7YW", "2026.10.19", "단층 주택을 고쳐 식당으로 쓰는 모습(벽돌 담, '영업합니다' 간판)"]], "alley": [["1ephZBr9IcbdOF1NtJtneOrPUUz_G-4cc", "2026.10.26", "주택의 은색 철제 대문과 도로명 주소판"], ["1BPCL7mTgqm_rm0pz5_THvWsQ77Yjs7fO", "2026.10.26", "주택 1층을 고친 '김정희 미용실'"], ["1jHUs6JsR1Pxvk9hS0YdH-U5-KHkt0Q7A", "2026.10.26", "주택 1층을 고친 순대국 가게"], ["1Iky7M2urcXPucFaCazI7gIBleKBKXC3u", "2026.10.26", "바깥 계단과 반지하 창이 있는 2층 양옥, 빨래가 걸린 모습"], ["1B2qLFzCU2Lgpx9K3nFpqvCftPUsP4yjb", "2026.11.04", "2층 주택 1층에 들어선 쌀국수 가게와 화분이 놓인 주택 출입구"], ["1NVNDJ_kiX4cMOFe44hI4VeLJ6Mnl_1Ht", "2026.11.04", "하얗게 리모델링한 2층 주택형 카페(BIRANG)"], ["18WXQcR7b3X46jQOn01HFlI4rwX9w1t3u", "2026.11.04", "주택 1층을 고친 음악 바(Music & Bar)"], ["1XpFJdnyxh3X1L8C8D4fgjJG5l-Bzco44", "2026.11.17", "단독주택을 헐고 새로 지은 5층 필로티 빌라(1층 주차장)"]], "hanaro": [["18x3L0uD2CaS1prYqnBjNA92vCyA3vNfD", "2026.10.26", "은행나무 단풍 든 사거리에서 본 하나로쇼핑센터 건물 전경"]], "hajeong": [["1bA3PZ-WSkGnrLg4_5tZ7lIlMOV12KdHV", "2026.10.26", "은행나무 단풍길의 상가 거리(정육점 등 간판). 하정식당 간판이 보이는지 확인 필요"]], "market": [["1_nVpY9DXKNhv4JCA4QFWmrwKpt6tE5OV", "2026.11.04", "시장 입구 사거리의 붉은 벽돌 상가 건물과 '토지금고시장' 세로 간판"], ["15q8rIZhfCdef7wskLQRJPLMmcKMNWKOz", "2026.11.04", "시장 바깥 도로변의 2층 연립 상가(1층 꽃집 등)"], ["1FzhsEF_zfvG9EAjRUtC-qHV7zscMxPiP", "2026.11.04", "아케이드 지붕 아래 채소 가게가 늘어선 시장 통로, '배달서비스 운영' 현수막"], ["1NLMnRRM-eIH8P3tViyPqRTfMpQ4-PQP-", "2026.11.04", "아케이드 통로의 건어물·잡곡 가게"], ["1PlvCh-bClD7TOMDPje-M9JvyqjTmP2qM", "2026.11.04", "도너츠 가게 진열대와 가격판(생도너츠 700원 등)"], ["1ravcqyvgeAE-QchKHYVCmMHX2yxvU1v2", "2026.11.04", "과일 상자 사이에 남아 있는 주택 철제 대문"], ["1gltvnw5IYDd5C1fZy97w7ioeqp1rN2jO", "2026.11.04", "셔터 내린 점포와 주택 현관문이 섞인 시장 통로"], ["1ZkcYwinPshv9MRFzJgcV1PgZPsM87poE", "2026.11.04", "셔터 점포 옆 흰 장식 주택 대문, '낙섬중로38번길 13-4' 주소판"], ["1socFgjDZ2Dq3pFGhObOVKQwsGDlWQbdp", "2026.11.04", "음료·라면 상자가 쌓인 반지하 창고형 점포"], ["1pyAtBpT3pkcWlZHwRY2qHwt9E7SPF0_c", "2026.11.04", "두부·어묵 가게 유리문 옆으로 난 주택 골목 통로"], ["1rdsj8z95FLKLdMfAVigbwJXbb3YUtlMW", "2026.11.04", "점포 사이에 남은 흰 장식 주택 대문과 전봇대"], ["1lWyLtUpAmwrtfRCle0-qzvEtF7CHJJIH", "2026.11.04", "주택 사이 좁은 골목 출입구(13-10, 13-12 주소판)"], ["1evGhXagTzVrfNI6qwXGBBokSjJ_IRT9m", "2026.11.04", "아케이드 통로와 '자매식당' 메뉴판(칼국수 등)"], ["1mI6RtedaG5EImeHPZxbemTaenB2LVzS8", "2026.11.04", "칼국수 가게 바로 옆 주택 현관문과 계단 — 상가와 집이 맞붙은 모습"], ["1G9CQTnTTb0uFmKdphhS28fzkXe3bGXPh", "2026.11.04", "상자·채소가 쌓인 반지하형 점포 입구"], ["1ngz1nn4dyb7dsHPWM9GDmbHfzTm66gEQ", "2026.11.04", "'4 GATE 토지금고시장' 입구"], ["1-up2XYd95hVL6_bdpX094j8EHjRb7fD9", "2026.11.04", "'5 GATE 토지금고시장' 입구"], ["1pFhNNZ5HcL9YowQ8TcIAk96VY-_nJIj1", "2026.11.04", "칼국수 가게 옆 골목 끝의 시장 게이트"], ["1ORhyXiQsCcPPwTswEwHySIx8UkySdHs6", "2026.11.04", "'3 GATE 토지금고시장' 입구와 노점 파라솔"], ["1nj9JCaiP-32rQdgZBakMpWpUKEMyQTZA", "2026.11.04", "벽돌 벽에 붙은 시장 안내도 판과 게시판"], ["1fLDj5aEjD8PEmS6bhMUCqcBaG691tlaR", "2026.11.04", "'공동배송센터 TOGE MARKET' 상인협동조합 사무실 외관"]], "nh": [["1vDKDi6QuVUsw8WVz07YTHPTZYzOZ3m-b", "2026.11.04", "3 GATE 옆 농협 건물 모퉁이와 과일 노점"]], "bluebeach": [["1joRbjexbRxCY_hvG2vrQmP1yLgdmZ9Jg", "2026.11.17", "'인천상륙작전 상륙지점 – 청색해안(Blue Beach)' 안내석과 자연석"], ["1n4802WsOJvRq-ddR78yoY8mFSyG2QwX4", "2026.11.17", "'1950.9.15 인천상륙작전 상륙지점(청색해안)' 기념비, 한·영 안내문"]], "haenim": [["1PcIQuiZcDSEJKlxAFCg9EByRslakUhFu", "2026.11.17", "건물 사이로 길게 이어진 띠 모양 녹지"], ["1shYkTpYXnnSwOex4-cCVmhlvvTMAKqbt", "2026.11.17", "'햇님공원' 표지 조형물이 있는 소공원"], ["1d5sEQMdrQ8zLcLrvfRKIcw_TNk2m6t-U", "2026.11.17", "도로변 난간 안쪽의 길쭉한 잔디 녹지"], ["1Y4RRgdGnTlHk-oRTusvBNjcgh8UvN8gV", "2026.11.17", "단풍나무가 선 보도 옆 띠 녹지"]], "yujeong": [["1OkKRhLFpQVQgXRVixc9qRHoNiEporErd", "2026.11.17", "2층에 보리밥집(꽃게담은보리밥, 정식 13,000원 간판), 1층에 'CCR LP+LIVE' 가게가 든 3층 건물"]], "togeum35": [["1kqTxqIImf8nag0CzYpG_BDbcv6YthXVt", "2026.10.26", "주황 기와지붕 2층 주택 1층에 들어선 또봉이통닭·명인칼국수만두와 옆 차고 철문"]]};
+const PH={"nakseom": [["1Fe8TKzl3xJWzJo6iGFeE19IvBxLISjXT", "2026.10.19", "넓은 사거리 교차로와 육교, 뒤편 고층 아파트 단지. 옛 해안선(낙섬)이 있던 자리의 현재 도로 풍경"], ["1CBHgWaNkW_6xseD3U28SAKYy9_aj3wr3", "2026.10.19", "옛 옥류관(식자재마트): '가격파괴 식자재 할인' 현수막이 붙은 낡은 건물과 앞 공터"], ["1RGNe8RiJOybVdP8RkLepAuxbn7IO-hz5", "2026.10.19", "옛 옥류관(식자재마트): 길 건너에서 본 건물 전경, 1층은 흰 가림막으로 막혀 있음"], ["1t30k5w4Ll-fONws1f2YcWFPwZEqW6_B0", "2026.10.19", "원도사 터: 원도사 표지석과 돌난간을 두른 기념 공간(공원 안)"]], "pump": [["154aFS1PtNpFvlPZH6lQQhb0U7Yt508xb", "2026.10.19", "미추홀구청 안내문: 유수지를 정비해 체육공원과 겸용, 이용시간 06:00~22:00, 펌프장 주변 출입금지 등"], ["1SCdLgpuehCstQRYSjj2WKhj_mIgScYr0", "2026.10.19", "붉은 벽돌 2층 배수펌프장 건물과 콘크리트 유수지"], ["1bbDyIswpl4UgGMd3EHqyhcQutJU-5zsO", "2026.10.19", "녹색 덮개를 씌운 배수 시설과 배관, 석축"], ["194KWtfMeLHEuS2FEJRQ76rITAN6F-mXq", "2026.10.19", "벽돌 펌프장 건물과 배수 시설, 뒤로 고층 아파트"], ["1kj1SUyNekg6LwH9hGItJE1fi1DrQTLik", "2026.10.19", "유수지 물길과 굵은 붉은 배수관, 나무 데크 난간"]], "baegun": [["12aYa-BZvl7QRKEhmh6eCqRDozGtWRLqo", "2026.10.19", "벽돌 기둥과 남색 철대문이 있는 단층 백운주택, 주변은 다세대 빌라"], ["1DGRmM5XBBOwgFpaaZ792or42pmADCHVA", "2026.10.19", "벽돌 담장을 두른 단층 백운주택(평지붕) 외관"], ["1fSJenshm45_eHwivmDTCgwjNzfxzl7YW", "2026.10.19", "단층 주택을 고쳐 식당으로 쓰는 모습(벽돌 담, '영업합니다' 간판)"]], "alley": [["1ephZBr9IcbdOF1NtJtneOrPUUz_G-4cc", "2026.10.26", "주택의 은색 철제 대문과 도로명 주소판"], ["1BPCL7mTgqm_rm0pz5_THvWsQ77Yjs7fO", "2026.10.26", "주택 1층을 고친 '김정희 미용실'"], ["1jHUs6JsR1Pxvk9hS0YdH-U5-KHkt0Q7A", "2026.10.26", "주택 1층을 고친 순대국 가게"], ["1Iky7M2urcXPucFaCazI7gIBleKBKXC3u", "2026.10.26", "바깥 계단과 반지하 창이 있는 2층 양옥, 빨래가 걸린 모습"], ["1B2qLFzCU2Lgpx9K3nFpqvCftPUsP4yjb", "2026.11.04", "2층 주택 1층에 들어선 쌀국수 가게와 화분이 놓인 주택 출입구"], ["1NVNDJ_kiX4cMOFe44hI4VeLJ6Mnl_1Ht", "2026.11.04", "하얗게 리모델링한 2층 주택형 카페(BIRANG)"], ["18WXQcR7b3X46jQOn01HFlI4rwX9w1t3u", "2026.11.04", "주택 1층을 고친 음악 바(Music & Bar)"], ["1XpFJdnyxh3X1L8C8D4fgjJG5l-Bzco44", "2026.11.17", "단독주택을 헐고 새로 지은 5층 필로티 빌라(1층 주차장)"]], "hanaro": [["18x3L0uD2CaS1prYqnBjNA92vCyA3vNfD", "2026.10.26", "은행나무 단풍 든 사거리에서 본 하나로쇼핑센터 건물 전경"]], "hajeong": [["1bA3PZ-WSkGnrLg4_5tZ7lIlMOV12KdHV", "2026.10.26", "은행나무 단풍길의 상가 거리(정육점 등 간판)"]], "market": [["1_nVpY9DXKNhv4JCA4QFWmrwKpt6tE5OV", "2026.11.04", "시장 입구 사거리의 붉은 벽돌 상가 건물과 '토지금고시장' 세로 간판"], ["15q8rIZhfCdef7wskLQRJPLMmcKMNWKOz", "2026.11.04", "시장 바깥 도로변의 2층 연립 상가(1층 꽃집 등)"], ["1FzhsEF_zfvG9EAjRUtC-qHV7zscMxPiP", "2026.11.04", "아케이드 지붕 아래 채소 가게가 늘어선 시장 통로, '배달서비스 운영' 현수막"], ["1NLMnRRM-eIH8P3tViyPqRTfMpQ4-PQP-", "2026.11.04", "아케이드 통로의 건어물·잡곡 가게"], ["1PlvCh-bClD7TOMDPje-M9JvyqjTmP2qM", "2026.11.04", "도너츠 가게 진열대와 가격판(생도너츠 700원 등)"], ["1ravcqyvgeAE-QchKHYVCmMHX2yxvU1v2", "2026.11.04", "과일 상자 사이에 남아 있는 주택 철제 대문"], ["1gltvnw5IYDd5C1fZy97w7ioeqp1rN2jO", "2026.11.04", "셔터 내린 점포와 주택 현관문이 섞인 시장 통로"], ["1ZkcYwinPshv9MRFzJgcV1PgZPsM87poE", "2026.11.04", "셔터 점포 옆 흰 장식 주택 대문, '낙섬중로38번길 13-4' 주소판"], ["1socFgjDZ2Dq3pFGhObOVKQwsGDlWQbdp", "2026.11.04", "음료·라면 상자가 쌓인 반지하 창고형 점포"], ["1pyAtBpT3pkcWlZHwRY2qHwt9E7SPF0_c", "2026.11.04", "두부·어묵 가게 유리문 옆으로 난 주택 골목 통로"], ["1rdsj8z95FLKLdMfAVigbwJXbb3YUtlMW", "2026.11.04", "점포 사이에 남은 흰 장식 주택 대문과 전봇대"], ["1lWyLtUpAmwrtfRCle0-qzvEtF7CHJJIH", "2026.11.04", "주택 사이 좁은 골목 출입구(13-10, 13-12 주소판)"], ["1evGhXagTzVrfNI6qwXGBBokSjJ_IRT9m", "2026.11.04", "아케이드 통로와 '자매식당' 메뉴판(칼국수 등)"], ["1mI6RtedaG5EImeHPZxbemTaenB2LVzS8", "2026.11.04", "칼국수 가게 바로 옆 주택 현관문과 계단 — 상가와 집이 맞붙은 모습"], ["1G9CQTnTTb0uFmKdphhS28fzkXe3bGXPh", "2026.11.04", "상자·채소가 쌓인 반지하형 점포 입구"], ["1ngz1nn4dyb7dsHPWM9GDmbHfzTm66gEQ", "2026.11.04", "'4 GATE 토지금고시장' 입구"], ["1-up2XYd95hVL6_bdpX094j8EHjRb7fD9", "2026.11.04", "'5 GATE 토지금고시장' 입구"], ["1pFhNNZ5HcL9YowQ8TcIAk96VY-_nJIj1", "2026.11.04", "칼국수 가게 옆 골목 끝의 시장 게이트"], ["1ORhyXiQsCcPPwTswEwHySIx8UkySdHs6", "2026.11.04", "'3 GATE 토지금고시장' 입구와 노점 파라솔"], ["1nj9JCaiP-32rQdgZBakMpWpUKEMyQTZA", "2026.11.04", "벽돌 벽에 붙은 시장 안내도 판과 게시판"], ["1fLDj5aEjD8PEmS6bhMUCqcBaG691tlaR", "2026.11.04", "'공동배송센터 TOGE MARKET' 상인협동조합 사무실 외관"]], "nh": [["1vDKDi6QuVUsw8WVz07YTHPTZYzOZ3m-b", "2026.11.04", "3 GATE 옆 농협 건물 모퉁이와 과일 노점"]], "bluebeach": [["1joRbjexbRxCY_hvG2vrQmP1yLgdmZ9Jg", "2026.11.17", "'인천상륙작전 상륙지점 – 청색해안(Blue Beach)' 안내석과 자연석"], ["1n4802WsOJvRq-ddR78yoY8mFSyG2QwX4", "2026.11.17", "'1950.9.15 인천상륙작전 상륙지점(청색해안)' 기념비, 한·영 안내문"]], "haenim": [["1PcIQuiZcDSEJKlxAFCg9EByRslakUhFu", "2026.11.17", "건물 사이로 길게 이어진 띠 모양 녹지"], ["1shYkTpYXnnSwOex4-cCVmhlvvTMAKqbt", "2026.11.17", "'햇님공원' 표지 조형물이 있는 소공원"], ["1d5sEQMdrQ8zLcLrvfRKIcw_TNk2m6t-U", "2026.11.17", "도로변 난간 안쪽의 길쭉한 잔디 녹지"], ["1Y4RRgdGnTlHk-oRTusvBNjcgh8UvN8gV", "2026.11.17", "단풍나무가 선 보도 옆 띠 녹지"]], "yujeong": [["1OkKRhLFpQVQgXRVixc9qRHoNiEporErd", "2026.11.17", "2층에 보리밥집(꽃게담은보리밥, 정식 13,000원 간판), 1층에 'CCR LP+LIVE' 가게가 든 3층 건물"]], "togeum35": [["1kqTxqIImf8nag0CzYpG_BDbcv6YthXVt", "2026.10.26", "주황 기와지붕 2층 주택 1층에 들어선 또봉이통닭·명인칼국수만두와 옆 차고 철문"]]};
 const TH=(id,w)=>`https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w${w}`,OR=id=>`https://drive.google.com/file/d/${encodeURIComponent(id)}/view`;
 /* ---------- 좌표 ---------- */
 const C0=[37.4515,126.6370],U=4;
@@ -327,7 +349,8 @@ Object.assign(sun.shadow.camera,{left:-120,right:120,top:120,bottom:-120,near:10
 scene.add(sun);scene.add(sun.target);
 
 /* ---------- 땅 ---------- */
-const BX=[-175,175],BZ=[-265,135];
+const BX=[-175,305],BZ=[-265,135];
+const SUIN=[[77.7,-232.8],[286.5,90.4]];
 const GW=BX[1]-BX[0],GD=BZ[1]-BZ[0],GC={x:0,z:(BZ[0]+BZ[1])/2};
 function groundTex(then){
  const c=document.createElement('canvas');c.width=1400;c.height=1600;const g=c.getContext('2d');
@@ -341,7 +364,7 @@ function groundTex(then){
   rect(-130,28,-98,64,'#5f8f95');                // 유수지
   g.fillStyle='#8fa776';g.beginPath();g.arc(X(102),Z(21),15*sx,0,7);g.fill(); // 용정공원
   rect(92,96,118,118,'#a8a07f');                 // 운동장
-  rect(40,-242,125,-228,'#7d9a6a');              // 바람길숲
+  g.strokeStyle='#7d9a6a';g.lineWidth=12*sx;g.beginPath();g.moveTo(X(SUIN[0][0]),Z(SUIN[0][1]));g.lineTo(X(SUIN[1][0]),Z(SUIN[1][1]));g.stroke(); // 수인선 바람길숲(옛 철길)
   // 블록 사이 골목(격자 택지)
   g.strokeStyle='rgba(120,112,95,.55)';g.lineWidth=5;
   for(let x=-60;x<=135;x+=13){g.beginPath();g.moveTo(X(x),Z(-75));g.lineTo(X(x),Z(28));g.stroke()}
@@ -366,7 +389,13 @@ ground.rotation.x=-Math.PI/2;ground.position.set(GC.x,0,GC.z);ground.receiveShad
 
 /* ---------- 건물 ---------- */
 let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
-const occupied=(x,z,r)=>L.some(o=>(o.x-x)**2+(o.z-z)**2<r*r);
+const NPC0=[{"p": "최병남", "at": "suin", "t": "수인선, 좌석도 없던 화물칸 열차", "q": "기차는 어떠냐면, 기차가 아니에요. 그거는 그냥 화물차예요. 화물차!\n아니, 앉는 자리가 없어요. 그냥 박스예요. 그냥 박스 속에 철문이 열리는 거야. 이렇게 열면, 그냥 곳간이에요. 곳간이라고!\n아무것도 없어요. 바닥에 그냥 앉는 거야. 깔개도 없고 아무것도 없는 거야. 그냥 짐 싣는, 그냥 바닥에 앉는 거예요."},{"p": "최병남", "at": "suin", "t": "용현고개에서 뛰어내리던 학생들", "q": "그러면, 왜 그게 가능했느냐? 기차가 어떠냐 하면, 수인역에서 기차가 출발하잖아요? 그러면 용현고개 올라가기 전에, 도는 데가 있는데, 여기는 빨리 가지 못해.\n그러니까, 그걸 타고서, 또 용현고개에서 내리는 거야. 그러니까 용현, 은봉고개라고 그러지? 나도 많이 뛰어내려 봤어요.\n뛰어내릴 때는, 가방부터 던져요. 던지고 뛰어내리는 거야."},{"p": "박정구", "at": "hanaro", "t": "바다가 있던 자리, 수인역과 새인천풀장", "q": "조금만 내려가면 이제 수인역이라고, 그래갖고 옛날에는 수인역이 있었거든요. 기차역이 수인역이 좀 기억이 났고. 그 외에는 뭐 특별하게 학교 집, 학교 집이라서 동네에서만 놀고 그랬어요.\n멀리 나가야 동양화학 저쪽 사택이 있던 새인천풀장이라고 있었거든요. 옥련 터널 전에 거기 새인천풀장 가는 길이 다 휴경지였어요. 매립했던 논밭이고 해서 개구리 잡아서 구워 먹고 그랬어요.\n지금 하나로쇼핑 길이잖아요. 요 경계로 해 갖고 요걸 경계로 해서는 다 바다예요. 이쪽으로."}, {"p": "백승육", "at": "nh", "t": "집 앞 좌판에서 시작된 토지금고 시장", "q": "처음에 시장 점포가 시작된 골목이요? 제 기억으로는 여기 농협 옆에서 사람들이 시작한 거예요. 농협 앞에 자리가 있으니까 여기 옆에서도 팔고, 또 여기서도 팔고. 그래서 지금 제일 번성한 시장 골목이 여기에요.\n야채 같은 거, 생선도 좌판에 놓고 팔고 그랬던 것 같아요. 여기가 사람 다니는 길이지 차가 다니는 건 아니었으니까요. 사람 걸어 다니는 데는 지금하고 똑같아요. 그냥 집 앞에다 이렇게 좌판을 해놓고…"}, {"p": "백승육", "at": "woosung", "t": "아파트가 들어서기 전의 돌산", "q": "특별히 추억이 없지만 그래도 돌산. 애들이 여기 올 때는 바위 같은 것도 큰 거 많고 그랬었어요. 그래서 애들이 어렸을 때 그때 놀았던 생각이 나네요.\n우성아파트 들어오기 전이니까 우리가 91년도에 왔고 여기가 95년도에 입주를 했거든요. 그러니까 그 몇 년 사이에 도시락 싸 가지고 가서 막 놀고 그랬던 추억이 있네요.\n동네 아줌마들이랑 애들이랑 같이 벌레 잡아가지고 담아갖고 오고 그렇게 놀았어요. 그런데 우성아파트가 들어오고 나서는 그런 추억거리가 없어진 거죠."}, {"p": "윤만수", "at": "nakseom", "t": "바닷물을 끌어다 만든 새인천풀장", "q": "거기에 새인천풀장이라고 있었잖아요. 중학교 때 거기 가본 적이 있는데, 그 당시에는 그래도 바닷물을 이렇게 끌어쓸 수 있어 바닷물이 들어오니까 풀장을 만들어 놓은 거거든.\n그때는 지금하고는 달랐죠. 바다가 가까이 있었으니까요."}, {"p": "윤만수", "at": "alley", "t": "소금 생산이 멈춘 염전에서 놀던 아이들", "q": "제가 알기로는 우리가 초등학교 다니고 뭐 할 때는 염전을 그렇게 활용을 안 했을 때예요. 68년이면 내가 초등학교 막 들어갈 땐가, 그때는 이제 고속도로가 나버렸으니까.\n그래서 저희가 생각엔 어렸을 때는 염전 밑이 다 이렇게 네모난 타일이었어. 요만한 타일 이렇게 쫙 깔려 있거든요. 그럼 놀 거 없으니까 거기서 이제 그거 빼서 주워다가 그거 따먹기하고."}, {"p": "장동순", "at": "baegun", "t": "백운주택 주민들의 불편을 해결하던 통장", "q": "내가 동장님한테 건의를 했어요. 우리 백운주택은 주민들이 민원 같은 거 하려고 그러면 본인이 꼭 가야 될 일이 아니고, 등본 같은 거 떼는 거는 통장대로 하면 안 되겠냐고요.\n그럼 이제 집집마다 다니면서 ‘동사무소에 민원 있어요? 제가 대신 해다 드릴게요.’ 그렇게 했죠."},  {"p": "안덕진", "at": "baegun", "t": "백운주택과 동양화학 땅", "q": "백운주택, 거기도 구획 도시, 이렇게 구획이 딱딱 정해졌으니까 그나마 괜찮았어요. 그 대신 백운주택의 단점이 뭐냐 하면, 그게 동양화학 땅이었거든요.\n지금도 이 소방도로가 나라 땅이 아니에요. 그거 동양화학 땅이에요. 그래서 여기서 뭔 공사를 해서 뭘 하려고 그러면 동양화학 동의를 받아야 돼요."}, {"p": "안덕진", "at": "kumho", "t": "선경창고가 있던 자리", "q": "그전에는 이게 뭐 얼마나 되겠어요? 아파트 생기고선 많아졌어요. 주거지가 아니고 창고, 공장이 더 많았어.\n거기가 다 선경창고. 이쪽 벽면이 다 창고였어요. 이렇게 크게. 지금 아파트 부지가 다 창고였어요. 컸어요."}, {"p": "엄정산", "at": "terminal", "t": "섬사람들로 붐비던 옛 시외버스터미널", "q": "지금 대우아파트 자리가 옛날에 새인천 예식장이라고, 그 터미널에 있었어요.\n거기 주변에 여관들도 많고, 사람들이 섬 사람들이 많잖아요. 인천은 섬에서 오면 자고 가야 하잖아요. 그러니까 숙박 시설도 많고 사람이 굉장히 많이 들끓었던 데죠.\n터미널이 떠나고 나서 구월동으로, 관교동으로 이사를 했잖아요. 그러고 나면서 거기 상권이 죽은 거죠."}, {"p": "엄정산", "at": "center2", "t": "염전 자리에 세운 전봇대", "q": "토지금고 자리는 염전 자리니까 사람이 안 살았죠. 아예 안 살았어. 그 아래쪽으로는 저 백운주택 쪽으로 바다였었으니까.\n쉽게 말하면 우리가 신도시를 바다를 묻어서 지금 조성을 했죠. 그러니까 토지금고 자리는 그 섬을 빼놓고 밑으로는 바다였다고 보면 되죠.\n밖에서 전기를 쓰려면 2만 2,900볼트 전기 전주, 이렇게 전봇대라는 거죠. 전신주를 세워서 이제 위로 전선을 끌어가지고 고압선을 끌어오잖아요. 그래서 이거 전주 세우고 이런 일을 한 거죠."}, {"p": "황정순", "at": "nakseom", "t": "낙섬의 흔적, 큰 바위 하나", "q": "그거를 내가 처음 봤을 때는 거기가 그 돌이 있는 거 처음 봤어. 거기 낙섬장이에요. 그 안에 그게 있었던 거예요. 너무 놀랐어. 너무 진짜 크거든요. 그 돌이.\n나중에 보니까 이거는 어떤 돌섬의 꼭대기고, 그걸 파면은 엄청나다고 하더라고. 그게 이게 이렇게 된 거지 섬이. 그래서 옛날에 거기가 어떤 위치나 이런 걸 아는 이정표 같은 그런 느낌이었다고 하는데, 그게 이제 매꾸고 뭐 하다 보니까 이제 거기 남아 있는 그게 이렇게 커요."}, {"p": "이주연", "at": "alley", "t": "시장 골목이 생기기 전, 단독주택 마을", "q": "원래 토지금고라는 데가 처음에는 단독주택으로 거의 이루어져 있었어요. 제가 살았던 거는 86년도였었기 때문에 제가 살 적에는 거의 다 단독주택이었어요.\n그 시장 쪽이나 그 앞쪽이나 전체가 다 단독주택지였었는데, 그쪽이 개발되기 시작하면서 재개발, 재건축되면서 다세대 다가구 주택들이 들어서게 된 거죠."}, {"p": "이주연", "at": "nh", "t": "시장 골목을 누비던 농협의 출장 업무", "q": "파출이라고 얘기하는데 사실 지금 어떻게 보면 출장이죠. 밖에 나가서 뭐 일수처럼 했죠.\n그러니까 지금 버스 다니는 길 거기서부터 저쪽 금호아파트까지 제가 다니면서 했어요. 그래서 장사하시는 분들하고 유대관계를 가졌었고, 또 이 앞쪽으로다가 모텔이 많이 있잖아요. 큰 도로 쪽이 이쪽이죠? 이 모텔도 가서 제가 좀 추진도 하고, 이렇게 전체적으로 돌아다니면서 영업을 했었습니다."}, {"p": "권형숙", "at": "hajeong", "t": "한 칸에서 시작한 하정식당", "q": "아주 작게 여기 한 칸! 이것만 있었어요. 사장님께서는 진짜 열심히 사셨어요.\n2배가 3배 되고 막 지금 그랬잖아요. 근데 지금도 그래 사람들이 하정식당 보면은 손님 제일 많다고, 고기가 제일 맛있다고 해요."}, {"p": "하미경", "at": "hajeong", "t": "하정식당 옆 돌산과 밭", "q": "그게 돌산. 돌이 많았거든요. 거기 군부대도 있었어. (…) 하여튼 제가 거 위에 앉아서 가끔 이제 밑을 내려다보고 했던 기억이 있네요.\n그리고 밭이었어요. 여기가 지금 보면 하정식당 그 옆으로 막 그 앞쪽에 그 옆으로 다 밭이었어. 매립된 땅인데 거기다가 이제 심어서 잘 나름 수확을 하고 계시더라고.\n저랑 친구랑 이제 거기다 볼을 공놀이하다가 일부러 공을 떨어뜨려. 들어가요. 그런 다음에 무 하나를 쓱 뽑아. 한 입 베물면!"}];
+const PRIM={박정구:'hanaro',백승육:'nh',윤만수:'alley',안덕진:'baegun',엄정산:'center2',이주연:'nh'};
+const NPC=[];NPC0.forEach(x=>{let n=NPC.find(y=>y.p===x.p);if(!n){n={p:x.p,at:PRIM[x.p]||x.at,items:[]};NPC.push(n)}n.items.push({t:x.t,q:x.q,at:x.at})});
+NPC.forEach(n=>n.items.sort((a,b)=>(b.at===n.at)-(a.at===n.at)));
+{const cnt={};NPC.forEach(n=>{const o=byId[n.at];const k=cnt[n.at]=(cnt[n.at]||0)+1;const a=1.9+k*2.1+o.x*.01;n.x=o.x+Math.cos(a)*8;n.z=o.z+Math.sin(a)*8})}
+{const OV={최병남:[SUIN[0][0]+(SUIN[1][0]-SUIN[0][0])*.88+6,SUIN[0][1]+(SUIN[1][1]-SUIN[0][1])*.88-3]};NPC.forEach(n=>{if(OV[n.p]){n.x=OV[n.p][0];n.z=OV[n.p][1]}})}
+const occupied=(x,z,r)=>L.some(o=>(o.x-x)**2+(o.z-z)**2<r*r)||NPC.some(n=>(n.x-x)**2+(n.z-z)**2<16);
 const town=new THREE.Group();scene.add(town);
 function inst(geo,mat,list){
  const m=new THREE.InstancedMesh(geo,mat,list.length);const d=new THREE.Object3D();
@@ -412,7 +441,7 @@ const SC=byId.school;lm(SC.x-14,SC.z+2,7,4,20,'#e2d6bf');
 const treeG=new THREE.ConeGeometry(1.2,3,7);treeG.translate(0,2.6,0);const trunkG=new THREE.CylinderGeometry(.3,.4,1.6,5);trunkG.translate(0,.8,0);
 const trees=[];
 const addTrees=(cx,cz,rx,rz,n)=>{for(let i=0;i<n;i++){const x=cx+(rnd()-.5)*rx,z=cz+(rnd()-.5)*rz;if(!occupied(x,z,4))trees.push({x,y:0,z,w:1+rnd()*.6,h:.9+rnd()*.5,d:1+rnd()*.6,c:new THREE.Color(rnd()<.5?'#5e8a4e':'#7a9a4c')})}};
-addTrees(102,21,26,26,40);addTrees(82,-235,85,12,60);addTrees(-114,72,30,10,16);addTrees(0,-150,240,40,30);
+addTrees(102,21,26,26,40);for(let t=0;t<=1;t+=.018){const x=SUIN[0][0]+(SUIN[1][0]-SUIN[0][0])*t,z=SUIN[0][1]+(SUIN[1][1]-SUIN[0][1])*t;addTrees(x,z,8,8,1)}addTrees(-114,72,30,10,16);addTrees(0,-150,240,40,30);
 inst(treeG,new THREE.MeshLambertMaterial({color:'#fff'}),trees);inst(trunkG,new THREE.MeshLambertMaterial({color:'#6b4f3a'}),trees.map(t=>({x:t.x,y:0,z:t.z,w:1,h:1,d:1})));
 // 유수지 물
 const water=new THREE.Mesh(new THREE.PlaneGeometry(30,34),new THREE.MeshPhongMaterial({color:'#3f8796',shininess:80,transparent:true,opacity:.9}));
@@ -442,7 +471,20 @@ function labelTex(text,col){
  const t=new THREE.CanvasTexture(c);t.minFilter=THREE.LinearFilter;return {t,w,h:76};
 }
 const GOLD='#f2b134',MIC='#36c5b8';
-const pins=[];
+const pins=[],npcHit=[];
+const NCOL={엄정산:'#3d7ea6',하미경:'#d4689a',권형숙:'#8a5fb0',백승육:'#e07a3a',윤만수:'#2f8f6a',황정순:'#c94f6d',최병남:'#5a6fbf',장동순:'#7a8a3a',박정구:'#2b9bb0',이주연:'#b0702b',안덕진:'#4f6b7a'};
+function makeNPC(){
+ const skin=new THREE.MeshLambertMaterial({color:'#f1d2b3'}),hair=new THREE.MeshLambertMaterial({color:'#3a2f2a'}),leg=new THREE.MeshLambertMaterial({color:'#3d454a'});
+ NPC.forEach((n,i)=>{const g=new THREE.Group();
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(.9,1.1,3,12),new THREE.MeshLambertMaterial({color:NCOL[n.p]||'#888'}));body.position.y=3.3;
+  const hd=new THREE.Mesh(new THREE.SphereGeometry(.85,14,10),skin);hd.position.y=5.5;
+  const hr=new THREE.Mesh(new THREE.SphereGeometry(.9,14,8,0,Math.PI*2,0,Math.PI/2.4),hair);hr.position.y=5.6;
+  const l1=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,1.9,6),leg),l2=l1.clone();l1.position.set(-.45,.95,0);l2.position.set(.45,.95,0);
+  [body,hd,hr,l1,l2].forEach(m=>{m.castShadow=true;g.add(m);m.userData.npc=i;npcHit.push(m)});
+  const ring=new THREE.Mesh(new THREE.RingGeometry(1.8,2.3,24),new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.7,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=.15;g.add(ring);
+  const lt=labelTex(n.p,NCOL[n.p]||'#fff');const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:lt.t,depthTest:false,transparent:true}));sp.material.sizeAttenuation=false;const sh=.036;sp.scale.set(sh*lt.w/lt.h,sh,1);sp.position.y=8.2;sp.renderOrder=8;g.add(sp);
+  g.position.set(n.x,0,n.z);g.scale.setScalar(.55);g.rotation.y=Math.random()*6;n.g=g;scene.add(g)});
+}
 function makePins(){
  L.forEach(o=>{
   const col=o.k==='m'?MIC:GOLD;
@@ -523,6 +565,27 @@ rdx.addEventListener('click',e=>{if(e.target===rdx)rdx.classList.remove('open')}
 addEventListener('keydown',e=>{if(!rdx.classList.contains('open'))return;if(e.key==='Escape')rdx.classList.remove('open')},true);
 function gotTR(d){TR=d;if(openId)openCard(openId,pinned)}
 {const el=document.getElementById('trdata');if(el)gotTR(JSON.parse(el.textContent));else fetch('tr.json').then(r=>r.json()).then(gotTR).catch(()=>{document.querySelectorAll('.st .more').forEach(m=>m.textContent='전문을 불러오지 못했어요')})}
+/* 구술자 만나기 */
+let bubN=-1;const bub=$('bub'),mtx=$('meet');
+function nearNPC(){let b=-1,bd=1e9;NPC.forEach((n,i)=>{const d=Math.hypot(n.x-me.position.x,n.z-me.position.z);if(d<bd){bd=d;b=i}});
+ if(bd<11){const n=NPC[b];const want=Math.atan2(me.position.x-n.x,me.position.z-n.z);if(Math.abs(n.g.rotation.y-want)>.01){n.g.rotation.y=want;force=1}
+  if(b!==bubN){bubN=b;$('bubn').textContent=n.p;$('bubt').textContent='“'+line(n)+'”';bub.style.display='block';force=1}}
+ else if(bubN!==-1){bubN=-1;bub.style.display='none'}}
+function line(n){const it=n.items[Math.floor(Math.random()*n.items.length)];const ss=(it.q.replace(/\n/g,' ').match(/[^.?!…]+[.?!…]+/g)||[it.q]).map(x=>x.trim()).filter(x=>x.length>=8&&x.length<=70);return ss.length?ss[Math.floor(Math.random()*ss.length)]:it.t}
+function placeBubble(){if(bubN<0)return;const n=NPC[bubN];const v=new THREE.Vector3(n.x,5.2,n.z).project(cam);if(v.z>1){bub.style.display='none';return}bub.style.display='block';bub.style.left=((v.x+1)/2*innerWidth)+'px';bub.style.top=((1-v.y)/2*innerHeight)+'px'}
+bub.onclick=()=>{if(bubN>=0)meet(bubN)};
+const norm=t=>t.replace(/[^가-힣0-9a-zA-Z]/g,'');
+function findSec(n){const d=TR&&TR[n.p];if(!d)return -1;const q=norm(n.q),T=d.secs.map(x=>norm(x.l.map(y=>y[1]).join('')));let best=-1,bh=0;T.forEach((t,i)=>{let h=0;for(let k=0;k+8<=q.length;k+=6)if(t.includes(q.slice(k,k+8)))h++;if(h>bh){bh=h;best=i}});return bh>=2?best:-1}
+let meetN=-1;
+function meet(i){const n=NPC[i];meetN=i;$('mk').textContent=`${n.p} · 구술자`;$('mt').textContent=n.items[0].t;$('ml').textContent=P[n.p].line;
+ $('mq').innerHTML=n.items.map((it,k)=>`<section class="mi">${k?`<h3>${esc(it.t)}</h3>`:''}${it.q.split('\n').map((x,j,a)=>`<p>${j?'':'“'}${esc(x)}${j===a.length-1?'”':''}</p>`).join('')}<div class="mb"><button data-mp="${k}">${esc(byId[it.at].n)} 이야기 보기</button>${findSec({p:n.p,q:it.q})>=0?`<button data-mr="${k}">녹취문에서 이어 읽기 →</button>`:''}</div></section>`).join('');
+ $('mq').scrollTop=0;mtx.classList.add('open')}
+$('mq').addEventListener('click',e=>{const n=NPC[meetN];const p=e.target.closest('[data-mp]'),r=e.target.closest('[data-mr]');if(p){mtx.classList.remove('open');openCard(n.items[+p.dataset.mp].at,true)}if(r){const it=n.items[+r.dataset.mr];mtx.classList.remove('open');rdPlace=null;showSec(n.p,findSec({p:n.p,q:it.q}))}});
+$('mc').onclick=()=>mtx.classList.remove('open');mtx.addEventListener('click',e=>{if(e.target===mtx)mtx.classList.remove('open')});
+addEventListener('keydown',e=>{if(mtx.classList.contains('open')&&e.key==='Escape')mtx.classList.remove('open')},true);
+function goNPC(i){const n=NPC[i];me.position.set(n.x+Math.sin(yaw)*5,0,n.z+Math.cos(yaw)*5);target=null;force=1;meet(i)}
+$('lnpc').innerHTML=NPC.map((n,i)=>`<button data-npc="${i}" class="np"><b>${esc(n.p)}</b><small>${esc(byId[n.at].n)} · 이야기 ${n.items.length}개</small></button>`).join('');
+$('lnpc').addEventListener('click',e=>{const b=e.target.closest('[data-npc]');if(b){$('list').classList.remove('open');goNPC(+b.dataset.npc)}});
 /* 사진 크게 */
 let lbI=0,lbId=null;const lbx=$('lb');
 function lb(id,i){lbId=id;lbI=(i+PH[id].length)%PH[id].length;const p=PH[id][lbI],im=$('lbimg');lbx.classList.remove('nf');im.onerror=()=>lbx.classList.add('nf');im.src=TH(p[0],1600);im.alt=p[2];$('lbk').textContent=`${byId[id].n} · 사진 ${lbI+1}/${PH[id].length}`;$('lbcap').textContent=p[2];$('lbfb').textContent=p[2];$('lbd').textContent=`${p[1]} 촬영`;$('lbo').href=OR(p[0]);lbx.classList.add('open');$('lbp').disabled=$('lbn').disabled=PH[id].length<2}
@@ -550,13 +613,14 @@ $('bNow').onclick=()=>era(false);$('bThen').onclick=()=>era(true);
 
 /* ---------- 입력 ---------- */
 const keys={};let yaw=Math.PI*.15,pitch=.78,dist=52;
-addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('#card,#list,#rd'))return;if(document.querySelector('#rd.open,#lb.open,#list.open'))return;keys[e.key.toLowerCase()]=1;if(e.key.startsWith('Arrow'))e.preventDefault();if(e.key==='Escape'){closeCard();$('list').classList.remove('open')}});
+addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('#card,#list,#rd'))return;if(document.querySelector('#rd.open,#lb.open,#list.open,#meet.open'))return;keys[e.key.toLowerCase()]=1;if(e.key.startsWith('Arrow'))e.preventDefault();if(e.key==='Escape'){closeCard();$('list').classList.remove('open')}});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
 let drag=null;const ray=new THREE.Raycaster(),mv=new THREE.Vector2();
 cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,yaw,pitch,moved:0};cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.moved=Math.max(drag.moved,Math.abs(dx)+Math.abs(dy));yaw=drag.yaw-dx*.006;pitch=Math.min(1.25,Math.max(.25,drag.pitch+dy*.004))});
 cv.addEventListener('pointerup',e=>{const d=drag;drag=null;if(!d||d.moved>6)return;
  mv.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(mv,cam);
+ const hn=ray.intersectObjects(npcHit)[0];if(hn){const n=NPC[hn.object.userData.npc];target={x:n.x,z:n.z,npc:hn.object.userData.npc};return}
  const hp=ray.intersectObjects(pins)[0];if(hp){const o=byId[hp.object.userData.id];target={x:o.x,z:o.z,id:o.id};return}
  const hg=ray.intersectObject(ground)[0];if(hg)target={x:hg.point.x,z:hg.point.z};
 });
@@ -586,12 +650,14 @@ function step(){
  if(keys.q)yaw+=1.6*dt;if(keys.e)yaw-=1.6*dt;
  const sp=(keys.shift?30:16);
  if(f||sd){target=null;const fx=-Math.sin(yaw),fz=-Math.cos(yaw);vx=(fx*f+(-fz)*sd);vz=(fz*f+fx*sd);}
- else if(target){const dx=target.x-me.position.x,dz=target.z-me.position.z,d=Math.hypot(dx,dz);if(d<(target.id?6:1)){if(target.id){dismissed=null;openCard(target.id,true)}target=null}else{vx=dx/d;vz=dz/d}}
+ else if(target){const dx=target.x-me.position.x,dz=target.z-me.position.z,d=Math.hypot(dx,dz);if(d<(target.id?6:target.npc!=null?4:1)){if(target.id){dismissed=null;openCard(target.id,true)}if(target.npc!=null)meet(target.npc);target=null}else{vx=dx/d;vz=dz/d}}
  const n=Math.hypot(vx,vz);
  if(n){vx/=n;vz/=n;me.position.x=Math.min(BX[1]-4,Math.max(BX[0]+4,me.position.x+vx*sp*dt));me.position.z=Math.min(BZ[1]-4,Math.max(BZ[0]+4,me.position.z+vz*sp*dt));
   const want=Math.atan2(vx,vz);let d=want-me.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));me.rotation.y+=d*Math.min(1,dt*10);
   walkT+=dt*sp*.55;legL.rotation.x=Math.sin(walkT)*.7;legR.rotation.x=-Math.sin(walkT)*.7;torso.position.y=3.3+Math.abs(Math.sin(walkT))*.15;
  }else{legL.rotation.x*=.8;legR.rotation.x*=.8}
+ // 가까운 구술자
+ nearNPC();
  // 가까운 장소
  let near=null,nd=1e9;L.forEach(o=>{const d=Math.hypot(o.x-me.position.x,o.z-me.position.z);if(d<nd){nd=d;near=o}});
  if(nd<10&&near.id!==openId&&near.id!==dismissed&&!pinned)openCard(near.id,false);
@@ -606,14 +672,14 @@ function step(){
  const t=clock.elapsedTime;
  if(past.visible)train.position.x=40+((t*6)%90);
  const key=[me.position.x.toFixed(2),me.position.z.toFixed(2),yaw.toFixed(3),pitch.toFixed(3),dist.toFixed(1),openId,past.visible?t.toFixed(1):0,innerWidth,innerHeight].join();
- if(key!==lastKey||force){lastKey=key;force=0;drawMini();R.render(scene,cam);}
+ if(key!==lastKey||force){lastKey=key;force=0;drawMini();R.render(scene,cam);placeBubble();}
 }
 let lastKey='',force=1,visible=true;
 function loop(){if(visible&&!document.hidden)step();else clock.getDelta();requestAnimationFrame(loop)}
 try{new IntersectionObserver(es=>{visible=es[0].isIntersecting;force=1}).observe(cv)}catch(e){}
 addEventListener('resize',()=>{force=1});document.fonts&&document.fonts.ready.then(()=>{force=1});
 window.__step=step;
-const start=()=>{makePins();const g=$('go');g.disabled=false;g.textContent='걷기 시작';g.onclick=()=>{$('intro').style.display='none';openCard('alley',false)};loop()};
+const start=()=>{makePins();makeNPC();const g=$('go');g.disabled=false;g.textContent='걷기 시작';g.onclick=()=>{$('intro').style.display='none';openCard('alley',false)};loop()};
 (document.fonts&&document.fonts.load?Promise.race([document.fonts.load('44px "Do Hyeon"'),new Promise(r=>setTimeout(r,2500))]):Promise.resolve()).then(start,start);
 }
 </script>
